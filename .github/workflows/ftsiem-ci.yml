@@ -1,0 +1,31 @@
+name: ftsiem-ci
+on:
+  pull_request:
+    paths: ["ftsiem/**", ".github/workflows/ftsiem-ci.yml"]
+  push:
+    branches: ["ftsiem/**"]
+    paths: ["ftsiem/**"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shellcheck
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y shellcheck
+          shellcheck -S warning $(find ftsiem -name '*.sh')
+      - name: Compose dosyalarını doğrula
+        run: |
+          for d in db obj app; do
+            cp ftsiem/deploy/dev/$d/.env.example ftsiem/deploy/dev/$d/.env
+            docker compose -f ftsiem/deploy/dev/$d/docker-compose.yml config -q
+          done
+      - name: API iskeleti derle ve sağlık kontrolü
+        run: |
+          docker build -t ftsiem-api ftsiem/services/api
+          docker run -d --name api -p 8081:8081 ftsiem-api
+          sleep 2 && curl -fsS localhost:8081/health
+      - name: Portal iskeleti derle
+        run: docker build -t ftsiem-portal ftsiem/services/portal

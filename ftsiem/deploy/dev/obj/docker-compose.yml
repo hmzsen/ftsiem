@@ -1,0 +1,21 @@
+name: ftsiem-obj
+services:
+  minio:
+    image: minio/minio:latest   # DEV: sabitlemek için sürüm etiketi verin (PROD'da zorunlu)
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Konsol
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+volumes:
+  miniodata:

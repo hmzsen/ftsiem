@@ -1,0 +1,4 @@
+﻿# FTSIEM özel katmanı: ortam dosyaları repoya girmez
+.env
+*.env.local
+
