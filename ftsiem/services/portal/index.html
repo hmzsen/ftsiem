@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTSIEM Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; }
+    code { background: #eee; padding: .1rem .3rem; border-radius: 3px; }
+    @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } code { background: #333; } }
+  </style>
+</head>
+<body>
+  <h1>FTSIEM Portal</h1>
+  <p>İskelet sürüm. API durumu: <code id="s">kontrol ediliyor…</code></p>
+  <pre id="d"></pre>
+  <script>
+    const base = location.protocol + "//" + location.hostname + ":8081";
+    fetch(base + "/health/deps").then(r => r.json()).then(j => {
+      document.getElementById("s").textContent = j.status;
+      document.getElementById("d").textContent = JSON.stringify(j.deps, null, 2);
+    }).catch(() => { document.getElementById("s").textContent = "API'ye ulaşılamıyor"; });
+  </script>
+</body>
+</html>

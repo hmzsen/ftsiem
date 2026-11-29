@@ -1,0 +1,24 @@
+name: ftsiem-obj
+# MinIO, resmî Docker imajlarını kaldırdığı için DEV nesne depolama SeaweedFS (Apache 2.0) ile kurulur.
+# ÖNEMLİ: Object Lock desteği kurulumdan sonra test-object-lock.sh ile DOĞRULANMALIDIR.
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:${SEAWEEDFS_TAG:-latest}   # PROD'da sürüm sabitlenir (SEAWEEDFS_TAG)
+    restart: unless-stopped
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        cat > /tmp/s3.json <<EOF
+        {"identities":[{"name":"ftsiem","credentials":[{"accessKey":"$${S3_ACCESS_KEY}","secretKey":"$${S3_SECRET_KEY}"}],"actions":["Admin","Read","Write","List","Tagging"]}]}
+        EOF
+        exec weed server -dir=/data -master.volumeSizeLimitMB=1024 -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    ports:
+      - "8333:8333"   # S3 API (ufw ile yalnızca APP-01 IP'sine açın)
+    volumes:
+      - seaweeddata:/data
+volumes:
+  seaweeddata:
