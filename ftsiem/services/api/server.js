@@ -28,7 +28,7 @@ http.createServer(async (req, res) => {
       postgres: target(process.env.DATABASE_URL || "", 5432),
       wazuh_api: target(process.env.WAZUH_API_URL || "", 55000),
       indexer: target(process.env.INDEXER_URL || "", 9200),
-      object_storage: target(process.env.S3_ENDPOINT || "", 9000),
+      object_storage: target(process.env.S3_ENDPOINT || "", 8333),
     };
     const out = {};
     for (const [name, t] of Object.entries(deps)) out[name] = t ? await tcpCheck(t.host, t.port) : null;

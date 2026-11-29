@@ -9,6 +9,8 @@
 **İlk dağıtım hedefi:** Tek kurum (single-tenant). SaaS / çok müşterili model 2. faz.\
 **Hazırlayan notu:** Bu doküman teknik mimari önerisidir. Hukuki görüş değildir (bkz. §10 ve §20).
 
+> **Güncelleme (29 Kasım 2026) - Nesne depolama kararı yeniden açıldı:** Bu dokümanda geçen "MinIO" ifadeleri taslak varsayımdı. MinIO resmî Docker Hub imajlarını kaldırmış; topluluk sürümünün geleceği ve tedarik zinciri belirsiz (bkz. [MinIO imaj değişikliği](https://www.minimus.io/post/minio-docker-image-changes-how-to-find-a-secure-minio-alternative); ikincil kaynak, doğrulanmalı). DEV'de SeaweedFS kullanılıyor. **PROD aday listesi:** SeaweedFS, Ceph RGW veya Object Lock'u doğrulanmış harici S3 cihazı. Her aday, `deploy/dev/obj/test-object-lock.sh` benzeri testle (retention süresi dolmadan silmenin reddedilmesi, yönetici hesabı dahil) **doğrulanmadan seçilmez**. Aşağıdaki "MinIO" geçen satırlar bu karar verilene kadar "S3 uyumlu object storage" olarak okunmalıdır. Açık karar §21'e eklenmiştir.
+
 ## Değişiklik özeti (v1.0 → v2.0)
 
 | # | Değişiklik |
@@ -904,6 +906,7 @@ Tutarlar ölçüm ve tedarik teklifleriyle doldurulacaktır.
 | Çok müşterili model (cluster / paylaşımlı) | Maliyet ve izolasyon | 2. faz |
 | Container / Kubernetes kararı | Operasyon yükü | Açık |
 | HSM modeli | Anahtar güvenliği ve bütçe | Açık |
+| Nesne depolama ürünü (MinIO yerine) | Object Lock/WORM güvencesi, destek, lisans | **Açık**; aday: SeaweedFS, Ceph RGW, harici S3 cihazı; Object Lock testi şart |
 | Marka stratejisi | Lisans/marka riski | Açık |
 
 ## Kesinleştirme için gereken ölçümler
